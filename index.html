@@ -1,0 +1,114 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Personajes Salesianos RA</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#0f2b4d;font-family:system-ui,sans-serif;color:#fff}
+#cam{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}
+#menu{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#0f2b4d;padding:20px;text-align:center}
+button{font:inherit;border:0;border-radius:12px;padding:12px 16px;background:#f2b705;color:#222;font-weight:600}
+#stage{position:fixed;left:0;right:0;top:0;bottom:40%;display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
+#av{width:min(65vw,280px);filter:drop-shadow(0 12px 12px #0008);animation:fl 3s ease-in-out infinite}
+@keyframes fl{50%{translate:0 -8px}}
+#chat{position:fixed;left:0;right:0;bottom:0;height:40%;background:#000b;display:flex;flex-direction:column;padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+#log{flex:1;overflow:auto;font-size:15px}
+.m{margin:4px 0;padding:6px 10px;border-radius:12px;max-width:90%;width:fit-content}.b{background:#fff;color:#111}.u{background:#f2b705;color:#111;margin-left:auto}
+#chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0}#chips button{white-space:nowrap;padding:6px 10px;font-size:13px;background:#ffffff33;color:#fff;font-weight:400}
+form{display:flex;gap:6px}input{flex:1;min-width:0;border-radius:12px;border:0;padding:10px;font:inherit}
+.talk #mouth{animation:t .25s infinite}@keyframes t{50%{transform:scaleY(.2)}}
+#top{position:fixed;top:calc(8px + env(safe-area-inset-top));left:8px;right:8px;display:flex;justify-content:space-between}
+#top button{padding:6px 10px;background:#000a;color:#fff;font-weight:400}
+</style></head><body>
+<video id="cam" playsinline muted autoplay></video>
+<div id="top" hidden><button id="back">☰ Personajes</button><button id="snd">🔊</button></div>
+<div id="stage"><div id="av"></div></div>
+<div id="chat" hidden><div id="log"></div><div id="chips"></div>
+<form id="f"><input id="q" placeholder="Escribe tu pregunta…" autocomplete="off"><button id="mic" type="button">🎤</button><button>➤</button></form></div>
+<div id="menu"></div>
+<script>
+const C={
+savio:{n:"Domingo Savio",c:"#1d3557",h:"#3b2a1a",hi:"¡Hola, amigo! Soy Domingo Savio, alumno de Don Bosco. ¿Quieres conversar?",
+q:["¿Cuándo naciste?","¿Cómo conociste a Don Bosco?","¿Cuál era tu lema?","¿Cómo moriste?","Dame un consejo"],
+t:[[["quien","eres","presenta","nombre"],"Soy Domingo Savio, alumno del Oratorio de Don Bosco en Turín. Viví solo 14 años, pero quise ser santo."],
+[["naci","familia","padres","papa","donde"],"Nací el 2 de abril de 1842 en Riva, cerca de Chieri (Italia). Mi papá, Carlos, era herrero y mi mamá, Brígida, costurera."],
+[["bosco","conociste"],"Conocí a Don Bosco en octubre de 1854. Le dije que quería ser su amigo y él me recibió en el Oratorio de Turín."],
+[["santo","santidad","santificar"],"Don Bosco me enseñó que la santidad consiste en estar siempre alegres, cumplir nuestros deberes y hacer el bien."],
+[["lema","pecado","proposito"],"Mi propósito de primera comunión fue: «Antes morir que pecar». Quería que Jesús y María fueran mis mejores amigos."],
+[["comunion"],"Hice mi primera comunión a los 7 años. Ese día escribí unos propósitos que traté de cumplir toda mi vida."],
+[["compania","inmaculada"],"En 1856 fundé con mis compañeros la Compañía de la Inmaculada, para ayudarnos a vivir mejor y hacer el bien."],
+[["muri","muerte","enfermedad","mondonio"],"Enfermé y volví a mi casa de Mondonio, donde falleci el 9 de marzo de 1857, a los 14 años, en paz."],
+[["canoniz","oficial"],"El papa Pío XII me canonizó el 12 de junio de 1954."],
+[["jugar","juego","recreo","amigos","companeros"],"Me gustaba jugar con mis compañeros en el patio. Lo importante es estar alegres y no ofender a Dios."],
+[["consejo","mensaje","joven"],"Mi consejo: ¡sé alegre, estudia con gusto, reza y ayuda a tus compañeros! Todos podemos ser santos."]]},
+laura:{n:"Laura Vicuña",c:"#7a3b69",h:"#2b1b12",girl:1,hi:"¡Hola! Soy Laura Vicuña. Me alegra que vengas a conversar conmigo.",
+q:["¿Quién eres?","¿Dónde estudiaste?","¿Qué hiciste por tu mamá?","¿Cuándo moriste?","Dame un consejo"],
+t:[[["quien","eres","presenta","nombre","naci","donde naciste"],"Soy Laura del Carmen Vicuña Pino. Nací el 5 de abril de 1891 en Santiago de Chile."],
+[["papa","padre","familia","hermana"],"Mi papá, José Domingo, era militar y murió cuando yo era pequeña. Mi mamá, Mercedes, nos llevó a mi hermana Julia y a mí a la Patagonia argentina."],
+[["estudi","colegio","escuela","hermanas"],"Estudié en el colegio de las Hijas de María Auxiliadora en Junín de los Andes (Argentina). Allí aprendí a conocer y amar a Jesús."],
+[["comunion"],"Hice mi primera comunión el 2 de junio de 1901 y prometí amar a Jesús con todo mi corazón."],
+[["mama","madre","ofrec","convers"],"Ofrecí mi vida a Jesús por mi mamá, para que volviera a vivir cerca de Dios. Antes de morir, ella se reconcilió."],
+[["muri","muerte","cuando moriste"],"Morí el 22 de enero de 1904 en Junín de los Andes, con 12 años."],
+[["beata","beatific"],"El papa Juan Pablo II me beatificó el 3 de septiembre de 1988 en Colle Don Bosco (Italia)."],
+[["bosco","salesian","maria auxiliadora"],"Pertenezco a la Familia Salesiana: me educaron las Hijas de María Auxiliadora, fundadas con Don Bosco."],
+[["consejo","mensaje","joven"],"Mi consejo: ama mucho a tu familia, reza por ellos y sé fiel a Jesús incluso cuando es difícil."]]},
+magone:{n:"Miguel Magone",c:"#8a5a2b",h:"#1c1c1c",hi:"¡Hola! Soy Miguel Magone. Antes era travieso, pero Don Bosco me cambió la vida.",
+q:["¿Quién eres?","¿Cómo llegaste al Oratorio?","¿Cómo cambiaste?","¿Cuándo moriste?","Dame un consejo"],
+t:[[["quien","eres","presenta","nombre","naci"],"Soy Miguel Magone. Nací el 19 de septiembre de 1845 en Carmagnola (Italia)."],
+[["calle","travieso","pandilla","antes"],"Antes de conocer a Don Bosco yo era un chico de la calle: me gustaba dirigir los juegos de mis compañeros y a veces me metía en problemas."],
+[["llegaste","oratorio","turin"],"A los 12 años un oficial me llevó a Turín. Don Bosco me recibió con cariño y me aceptó en el Oratorio."],
+[["cambi","confesion"],"Después de una buena confesión cambié de vida: de travieso pasé a ser un joven alegre y buen amigo."],
+[["bosco"],"Don Bosco fue como un papá para mí. Después él escribió mi vida para que otros jóvenes sepan que se puede cambiar."],
+[["compania","inmaculada"],"Fui miembro de la Compañía de la Inmaculada, un grupo de jóvenes del Oratorio que se ayudaban a ser mejores."],
+[["muri","muerte","enfermedad"],"Enfermé gravemente y morí el 21 de enero de 1859 en Turín, con 13 años."],
+[["consejo","mensaje","joven"],"Mi consejo: nunca es tarde para cambiar. Pide ayuda, confiesa tus errores y empieza de nuevo con alegría."]]},
+alejandrina:{n:"Alejandrina da Costa",c:"#2d6a4f",h:"#4a3426",girl:1,hi:"¡Paz y bien! Soy Alejandrina da Costa. ¿Qué quieres saber?",
+q:["¿Quién eres?","¿Qué te pasó de joven?","¿Cuál es tu mensaje?","¿Fuiste salesiana?","¿Eres beata?"],
+t:[[["quien","eres","presenta","nombre","naci","donde"],"Soy Alejandrina María da Costa. Nací el 30 de marzo de 1904 en Balasar, Portugal."],
+[["pasó","paso","joven","ventana","accidente","paraliz"],"A los 14 años, unos hombres entraron en mi casa para agredirme. Salté por una ventana para defenderme y quedé paralizada."],
+[["cama","sufr","enferma"],"Pasé unos treinta años en cama, ofreciendo mi sufrimiento por la conversión de los pecadores."],
+[["eucaristia","comer","alimento","ayuno"],"Según el testimonio de mi vida, desde 1942 me alimenté solo de la Eucaristía durante unos 13 años."],
+[["mensaje","consejo","lema"],"Mi mensaje es: «Sufrir, amar, reparar»."],
+[["salesian","cooperador","bosco"],"Fui cooperadora salesiana, parte de la Familia Salesiana fundada por Don Bosco."],
+[["muri","muerte","beata","beatific"],"Morí el 13 de octubre de 1955. Juan Pablo II me beatificó el 25 de abril de 2004."]]},
+soler:{n:"Padre Joaquín Soler",c:"#222",h:"#6b6b6b",collar:1,hi:"¡Hola! Soy el Padre Joaquín Soler, salesiano. Estoy preparándome para contarte mi historia.",
+q:["¿Quién eres?","¿Qué es un salesiano?"],f:"Mi biografía aún se está cargando. ¡Vuelve pronto para conocer mi historia!",
+t:[[["quien","eres","presenta","nombre"],"Soy el Padre Joaquín María Soler Corominas, sacerdote salesiano."],
+[["salesiano","bosco"],"Los salesianos seguimos a Don Bosco: servimos a los jóvenes con alegría, razón y cariño."]]},
+brache:{n:"Padre Francisco Brache",c:"#222",h:"#6b6b6b",collar:1,hi:"¡Hola! Soy el Padre Francisco Brache, salesiano. Estoy preparándome para contarte mi historia.",
+q:["¿Quién eres?","¿Qué es un salesiano?"],f:"Mi biografía aún se está cargando. ¡Vuelve pronto para conocer mi historia!",
+t:[[["quien","eres","presenta","nombre"],"Soy el Padre Francisco Brache Díaz, sacerdote salesiano."],
+[["salesiano","bosco"],"Los salesianos seguimos a Don Bosco: servimos a los jóvenes con alegría, razón y cariño."]]}};
+const $=i=>document.getElementById(i),n=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+let ch,snd=true;
+function avatar(c){return `<svg viewBox="0 0 200 300"><path d="M30 300Q30 170 100 160Q170 170 170 300Z" fill="${c.c}"/>${c.girl?`<rect x="44" y="90" width="16" height="90" rx="8" fill="${c.h}"/><rect x="140" y="90" width="16" height="90" rx="8" fill="${c.h}"/>`:""}<rect x="88" y="145" width="24" height="25" fill="#e8b98f"/>${c.collar?'<path d="M82 165L100 190L118 165Z" fill="#fff"/>':""}<circle cx="100" cy="105" r="50" fill="#f1c9a5"/><path d="M50 100Q48 42 100 48Q152 42 150 100Q135 70 100 72Q65 70 50 100Z" fill="${c.h}"/><circle cx="82" cy="108" r="5" fill="#222"/><circle cx="118" cy="108" r="5" fill="#222"/><ellipse id="mouth" cx="100" cy="135" rx="13" ry="6" fill="#8a2b2b" style="transform-origin:100px 135px"/></svg>`}
+function pickVoice(){const f=ch.girl?/female|mujer|ramona|elvira|dalia|paulina|sabina|helena|monica|paloma|salome|elena|google/i:/emilio|jorge|alvaro|pablo|diego|raul|alonso|male|google/i;
+ const sc=x=>(/natural|neural|online/i.test(x.name)?10:0)+(/google/i.test(x.name)?4:0)+(/-DO|-419|-MX|-US/i.test(x.lang)?2:0)+(f.test(x.name)?3:0);
+ return speechSynthesis.getVoices().filter(x=>/^es/i.test(x.lang)).sort((a,b)=>sc(b)-sc(a))[0]}
+speechSynthesis.getVoices();
+function say(t,u){const d=document.createElement("div");d.className="m "+(u?"u":"b");d.textContent=t;$("log").append(d);$("log").scrollTop=1e9;
+ if(!u){$("stage").classList.add("talk");let off=()=>$("stage").classList.remove("talk");
+  if(snd&&speechSynthesis){speechSynthesis.cancel();const s=new SpeechSynthesisUtterance(t),v=pickVoice();if(v){s.voice=v;s.lang=v.lang}else s.lang="es-419";s.rate=.92;s.pitch=ch.girl?1.12:ch.collar?.9:1.08;s.onend=off;s.onerror=off;speechSynthesis.speak(s)}else setTimeout(off,Math.min(4e3,t.length*55))}}
+function reply(q){const s=n(q);
+ if(/\b(hola|buenas|buenos|saludos|hey|que tal)\b/.test(s))return ch.hi;
+ if(/(gracias|muy amable)/.test(s))return "¡Con gusto! Que Dios te bendiga. ¿Quieres preguntarme algo más?";
+ if(/(adios|chao|chau|hasta luego|bye|nos vemos)/.test(s))return "¡Hasta pronto! Recuerda: ¡sé alegre y haz el bien!";
+ if(/como estas|como te va|como te sientes/.test(s))return "¡Muy bien, gracias por preguntar! ¿Y tú, cómo estás?";
+ if(/(ayuda|que puedes|que sabes|de que hablar)/.test(s))return "Puedes preguntarme sobre mi vida, mi familia, mi fe, o pedirme un consejo. Toca una pregunta de abajo.";
+ let b=0,a=null;for(const[k,r]of ch.t){const x=k.filter(w=>s.includes(w)).length;if(x>b){b=x;a=r}}
+ return a||ch.f||"Esa pregunta es interesante, pero aún no sé responderla. ¡Prueba con una de las sugerencias!"}
+function ask(t){if(!t.trim())return;say(t,1);setTimeout(()=>say(reply(t)),350)}
+async function start(id){ch=C[id];location.hash=id;$("menu").hidden=true;$("top").hidden=$("chat").hidden=false;
+ $("av").innerHTML=avatar(ch);$("log").innerHTML="";
+ $("chips").innerHTML="";ch.q.forEach(x=>{const b=document.createElement("button");b.textContent=x;b.onclick=()=>ask(x);$("chips").append(b)});
+ try{if(!$("cam").srcObject)$("cam").srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}})}catch(e){$("cam").style.display="none"}
+ try{if(DeviceOrientationEvent.requestPermission)await DeviceOrientationEvent.requestPermission()}catch(e){}
+ say(ch.hi)}
+addEventListener("deviceorientation",e=>{const x=Math.max(-40,Math.min(40,-(e.gamma||0)*1.2)),y=Math.max(-30,Math.min(30,-((e.beta||60)-60)*.8));$("av").style.translate=x+"px "+y+"px"});
+function menu(){speechSynthesis&&speechSynthesis.cancel();$("menu").hidden=false;$("top").hidden=$("chat").hidden=true;
+ const id=location.hash.slice(1);$("menu").innerHTML="<h2>Personajes Salesianos</h2><p>"+(C[id]?"Toca para conocer a "+C[id].n:"Elige con quién quieres conversar")+"</p>";
+ for(const k in C){const b=document.createElement("button");b.textContent=C[k].n;b.onclick=()=>start(k);$("menu").append(b)}}
+$("f").onsubmit=e=>{e.preventDefault();ask($("q").value);$("q").value=""};
+$("back").onclick=menu;$("snd").onclick=()=>{snd=!snd;$("snd").textContent=snd?"🔊":"🔇";if(!snd)speechSynthesis.cancel()};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR)$("mic").onclick=()=>{const r=new SR;r.lang="es-419";r.onresult=e=>ask(e.results[0][0].transcript);r.start()};else $("mic").hidden=true;
+menu();
+</script></body></html>
