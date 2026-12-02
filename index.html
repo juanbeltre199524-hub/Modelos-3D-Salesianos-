@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Personajes Salesianos RA</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#0f2b4d;font-family:system-ui,sans-serif;color:#fff}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;height:100%;overflow:hidden;background:#0f2b4d;font-family:system-ui,sans-serif;color:#fff}
 #cam{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}
 #menu{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#0f2b4d;padding:20px;text-align:center}
 button{font:inherit;border:0;border-radius:12px;padding:12px 16px;background:#f2b705;color:#222;font-weight:600}
@@ -105,7 +105,9 @@ async function start(id){ch=C[id];location.hash=id;$("menu").hidden=true;$("top"
 addEventListener("deviceorientation",e=>{const x=Math.max(-40,Math.min(40,-(e.gamma||0)*1.2)),y=Math.max(-30,Math.min(30,-((e.beta||60)-60)*.8));$("av").style.translate=x+"px "+y+"px"});
 function menu(){speechSynthesis&&speechSynthesis.cancel();$("menu").hidden=false;$("top").hidden=$("chat").hidden=true;
  const id=location.hash.slice(1);$("menu").innerHTML="<h2>Personajes Salesianos</h2><p>"+(C[id]?"Toca para conocer a "+C[id].n:"Elige con quién quieres conversar")+"</p>";
- for(const k in C){const b=document.createElement("button");b.textContent=C[k].n;b.onclick=()=>start(k);$("menu").append(b)}}
+ const ks=C[id]?[id]:Object.keys(C);
+ for(const k of ks){const b=document.createElement("button");b.textContent=C[k].n;b.onclick=()=>start(k);$("menu").append(b)}
+ if(C[id]){const o=document.createElement("button");o.textContent="Ver otros personajes";o.style.background="#ffffff33";o.style.color="#fff";o.onclick=()=>{location.hash="";menu()};$("menu").append(o)}}
 $("f").onsubmit=e=>{e.preventDefault();ask($("q").value);$("q").value=""};
 $("back").onclick=menu;$("snd").onclick=()=>{snd=!snd;$("snd").textContent=snd?"🔊":"🔇";if(!snd)speechSynthesis.cancel()};
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
